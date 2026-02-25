@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Meluncur-</title>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            font-family: 'Comic Sans MS', cursive, sans-serif; 
+            margin: 0; 
+            padding: 0;
+            background: linear-gradient(135deg, #FFF9C4 0%, #FFECB3 100%);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.5s ease;
+        }
+
+        /* Navigasi & Skor */
+        .skor-bar {
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            z-index: 10;
+        }
+
+        .badge {
+            background: #FFD93D;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 24px;
+            font-weight: bold;
+            border: 4px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Halaman */
+        .halaman { 
+            display: none; 
+            width: 100%; 
+            height: 100%; 
+            padding: 40px; 
+            text-align: center; 
+            flex-direction: column; 
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Judul Raksasa di Laptop */
+        .judul-besar {
+            font-size: 8vw;
+            color: white;
+            text-shadow: 6px 6px #ff4757;
+            margin-bottom: 30px;
+        }
+
+        /* Box Game Melebar */
+        #box-game {
+            width: 85%;
+            max-width: 1100px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 40px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 5px solid white;
+        }
+
+        /* Tombol & Menu */
+        .grid-menu {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            width: 80%;
+            max-width: 900px;
+        }
+
+        .kartu-menu {
+            padding: 40px 20px;
+            font-size: 28px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 10px 0 rgba(0,0,0,0.1);
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        .btn-jawaban {
+            padding: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            border: none;
+            border-radius: 20px;
+            background: #fff;
+            color: #333;
+            box-shadow: 0 6px 0 #ddd;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn-jawaban:active { transform: translateY(4px); box-shadow: 0 2px 0 #ddd; }
+
+        .grid-jawaban {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        /* Animasi Salah */
+        @keyframes getar { 
+            0% { transform: translateX(0); }
+            25% { transform: translateX(10px); }
+            50% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+        .salah { animation: getar 0.3s ease; background: #ff4757 !important; }
+
+        /* Mobile View */
+        @media (max-width: 600px) {
+            .judul-besar { font-size: 15vw; }
+            .grid-menu { grid-template-columns: 1fr; }
+            .skor-bar { padding: 15px; }
+            .badge { font-size: 18px; padding: 10px 20px; }
+            #box-game { width: 95%; padding: 20px; }
+        }
+    </style>
+</head>
+<body id="main-body">
+
+    <audio id="musikLatar" loop>
+        <source src="PRODUK TIMUR.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="app" style="width:100%; height:100%;">
+        
+        <div id="halaman1" class="halaman" style="display: flex; background: linear-gradient(135deg, #FF9A9E, #FAD0C4);">
+            <h1 class="judul-besar">DUNIA KAMU 🦁</h1>
+            <button onclick="bukaMenu()" class="kartu-menu" style="background:#00DBDE; font-size:35px; padding:20px 60px;">MAIN SEKARANG! 🚀</button>
+        </div>
+
+        <div id="halaman2" class="halaman">
+            <h1 style="font-size: 40px; color: #444; margin-bottom: 30px;">Pilih Gamenya ✨</h1>
+            <div class="grid-menu">
+                <button class="kartu-menu" style="background:#FF6B6B" onclick="mulai('hewan')">🦁 Hewan</button>
+                <button class="kartu-menu" style="background:#4D96FF" onclick="mulai('tambah')">🔢 Angka</button>
+                <button class="kartu-menu" style="background:#6BCB77" onclick="mulai('warna')">🎨 Warna</button>
+                <button class="kartu-menu" style="background:#FFA502" onclick="mulai('beda')">🧐 Beda</button>
+            </div>
+        </div>
+
+        <div id="area-main" class="halaman">
+            <div class="skor-bar">
+                <button onclick="kembali()" class="btn-jawaban" style="width:auto; padding:10px 25px;">🏠 Menu</button>
+                <div class="badge">SKOR: <span id="skor-txt">0</span></div>
+            </div>
+            
+            <h2 id="instruksi" style="font-size: 30px; margin-bottom: 15px; color: #444;"></h2>
+            
+            <div id="box-game">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        let skor = 0;
+        const box = document.getElementById('box-game');
+        const body = document.getElementById('main-body');
+        const musik = document.getElementById('musikLatar');
+
+        function bukaMenu() {
+            musik.play().catch(() => console.log("Musik butuh interaksi user"));
+            musik.volume = 0.4;
+            document.getElementById('halaman1').style.display = 'none';
+            document.getElementById('halaman2').style.display = 'flex';
+        }
+
+        function kembali() {
+            document.getElementById('area-main').style.display = 'none';
+            document.getElementById('halaman2').style.display = 'flex';
+        }
+
+        function mulai(jenis) {
+            document.getElementById('halaman2').style.display = 'none';
+            document.getElementById('area-main').style.display = 'flex';
+            window[jenis]();
+        }
+
+        function salah() {
+            body.classList.add('salah');
+            setTimeout(() => body.classList.remove('salah'), 300);
+        }
+
+        // GAME HEWAN
+        function hewan() {
+            box.innerHTML = "";
+            const daftar = [{e:'🦁',n:'SINGA'},{e:'🐘',n:'GAJAH'},{e:'🦒',n:'JERAPAH'},{e:'🐵',n:'MONYET'},{e:'🐼',n:'PANDA'}];
+            let t = daftar[Math.floor(Math.random()*daftar.length)];
+            document.getElementById('instruksi').innerText = "Cari Hewan: " + t.n;
+            box.innerHTML = `<div style="font-size:150px; margin-bottom:20px;">${t.e}</div>`;
+            
+            let grid = document.createElement('div');
+            grid.className = "grid-jawaban";
+            daftar.sort(()=>Math.random()-0.5).forEach(o => {
+                let btn = document.createElement('button');
+                btn.className = "btn-jawaban";
+                btn.innerText = o.n;
+                btn.onclick = () => { if(o.n==t.n){ skor+=10; document.getElementById('skor-txt').innerText=skor; hewan(); } else { salah(); }};
+                grid.appendChild(btn);
+            });
+            box.appendChild(grid);
+        }
+
+        // GAME ANGKA
+        function tambah() {
+            box.innerHTML = "";
+            let a = Math.floor(Math.random()*10), b = Math.floor(Math.random()*10), j = a+b;
+            document.getElementById('instruksi').innerText = "Berapa hasilnya?";
+            box.innerHTML = `<h1 style="font-size:120px; margin:20px;">${a} + ${b}</h1>`;
+            let grid = document.createElement('div');
+            grid.className = "grid-jawaban";
+            [j, j+1, j-1, j+2].sort(()=>Math.random()-0.5).forEach(o => {
+                let btn = document.createElement('button');
+                btn.className = "btn-jawaban"; btn.innerText = o;
+                btn.onclick = () => { if(o==j){ skor+=10; document.getElementById('skor-txt').innerText=skor; tambah(); } else { salah(); }};
+                grid.appendChild(btn);
+            });
+            box.appendChild(grid);
+        }
+
+        // GAME WARNA
+        function warna() {
+            box.innerHTML = "";
+            const list = [{n:'BIRU',c:'#4D96FF'},{n:'MERAH',c:'#FF6B6B'},{n:'HIJAU',c:'#6BCB77'},{n:'KUNING',c:'#FFD93D'}];
+            let t = list[Math.floor(Math.random()*list.length)];
+            document.getElementById('instruksi').innerText = "Klik warna: " + t.n;
+            box.innerHTML = `<h1 style="color:${t.c}; font-size:80px; text-shadow:2px 2px #444;">${t.n}</h1>`;
+            let grid = document.createElement('div');
+            grid.className = "grid-jawaban";
+            list.forEach(o => {
+                let d = document.createElement('div');
+                d.style.cssText = `background:${o.c}; height:120px; border-radius:20px; cursor:pointer; border:6px solid white; box-shadow:0 6px 15px rgba(0,0,0,0.1);`;
+                d.onclick = () => { if(o.c==t.c){ skor+=10; document.getElementById('skor-txt').innerText=skor; warna(); } else { salah(); }};
+                grid.appendChild(d);
+            });
+            box.appendChild(grid);
+        }
+
+        function beda() {
+            box.innerHTML = "<h1 style='color:#444'>🧐 Cari Beda Segera Datang!</h1>";
+        }
+    </script>
+</body>
+</html>
